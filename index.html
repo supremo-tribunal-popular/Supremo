@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Supremo Tribunal Popular</title>
+  <style>
+    :root{
+      --bg:#0f172a;           /* slate-900 */
+      --card:#0b1226;         /* darker card */
+      --muted:#94a3b8;        /* slate-400 */
+      --text:#e5e7eb;         /* gray-200 */
+      --brand:#22d3ee;        /* cyan-400 */
+      --brand-2:#a78bfa;      /* violet-400 */
+      --good:#34d399;         /* emerald-400 */
+      --bad:#f87171;          /* red-400 */
+      --warn:#fde68a;         /* amber-200 */
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: radial-gradient(1200px 800px at 30% -10%, #1e293b 0, #0f172a 60%, #0b1020 100%);
+      color:var(--text);
+      line-height:1.5;
+    }
+    header{
+      padding:20px 16px 12px;
+      position:sticky;top:0;z-index:10;
+      background:linear-gradient(90deg, rgba(39,39,84,.9), rgba(30,58,138,.9));
+      backdrop-filter: blur(6px);
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .title{display:flex;align-items:center;gap:10px;max-width:1100px;margin:0 auto}
+    .title h1{margin:0;font-size:1.35rem;letter-spacing:.2px}
+    .badge{font-size:.75rem;color:#0f172a;background:linear-gradient(90deg,var(--brand),var(--brand-2));padding:6px 10px;border-radius:999px;font-weight:700}
+
+    nav{max-width:1100px;margin:10px auto 0;display:flex;gap:8px;overflow:auto;padding-bottom:8px}
+    .pill{white-space:nowrap;border:1px solid rgba(255,255,255,.12);padding:8px 12px;border-radius:999px;font-size:.85rem;color:var(--text);opacity:.9}
+
+    .container{max-width:1100px;margin:18px auto;padding:0 16px;display:grid;gap:16px}
+
+    /* cards */
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+    .card h2{margin:0 0 6px;font-size:1.1rem}
+    .muted{color:var(--muted);font-size:.9rem}
+
+    /* highlight vote */
+    .hero{position:relative;overflow:hidden}
+    .hero .ribbon{position:absolute;top:12px;right:-10px;background:linear-gradient(90deg,var(--brand),var(--brand-2));color:#0f172a;font-weight:800;padding:6px 14px;border-radius:999px;transform:rotate(6deg)}
+    .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+    .chip{font-size:.75rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);padding:6px 10px;border-radius:999px}
+
+    .actions{display:grid;gap:10px;margin-top:10px}
+    .btn{width:100%;border:none;border-radius:12px;padding:14px 16px;font-weight:800;cursor:pointer;transition:.2s;letter-spacing:.2px}
+    .btn-yes{background:linear-gradient(90deg,#0ea5e9,#22d3ee);color:#0b1226}
+    .btn-no{background:linear-gradient(90deg,#f43f5e,#f97316);color:#0b1226}
+    .btn:hover{filter:brightness(1.05)}
+
+    /* grid layout for desktop */
+    @media (min-width: 980px){
+      .container{grid-template-columns: 2fr 1fr}
+      .side sticky{position:sticky;top:84px}
+    }
+
+    /* anonymous signup */
+    .steps{display:grid;gap:10px;margin-top:8px}
+    .step{background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.12);border-radius:12px;padding:12px}
+    .row{display:flex;gap:8px;flex-wrap:wrap}
+    .input{flex:1;min-width:180px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--text);border-radius:10px;padding:12px}
+    .btn-ghost{border:1px solid rgba(255,255,255,.2);background:transparent;color:var(--text)}
+
+    /* list styles */
+    .list{display:grid;gap:8px}
+    .item{display:flex;gap:8px;align-items:flex-start}
+    .dot{font-size:1.1rem;margin-top:2px}
+
+    /* bottom nav (mobile) */
+    .bottom-nav{position:sticky;bottom:0;left:0;right:0;display:flex;gap:8px;justify-content:space-around;padding:10px;background:rgba(2,6,23,.7);backdrop-filter:blur(8px);border-top:1px solid rgba(255,255,255,.08)}
+    .bottom-nav a{color:var(--text);text-decoration:none;font-size:.8rem;display:flex;flex-direction:column;align-items:center;gap:4px;opacity:.9}
+      /* validation & examples */
+    .valid-msg{margin-left:6px;font-size:.85rem}
+    .valid-msg.ok{color:var(--good)}
+    .valid-msg.bad{color:var(--bad)}
+    details.examples summary{cursor:pointer;opacity:.95}
+    .examples-list{margin-top:8px;columns:2;column-gap:16px}
+    .examples-list li{break-inside:avoid;margin-bottom:4px;font-size:.9rem;color:var(--text);opacity:.9}
+      /* readonly visual */
+    .input[readonly]{cursor:not-allowed; opacity:.95}
+      /* readonly visual */
+    .input[readonly]{cursor:not-allowed; opacity:.95}
+    .btn[disabled]{opacity:.5; cursor:not-allowed}
+    @media (max-width: 380px){ .card{padding:12px} }
+    /* hint tooltip */
+    .hint{font-size:.8rem;border:1px dashed rgba(255,255,255,.25);padding:4px 8px;border-radius:999px;opacity:.9;cursor:help}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">
+      <div style="font-size:1.4rem">🏛️</div>
+      <h1>Supremo Tribunal Popular</h1>
+      <span class="badge">sem cadastro • anônimo</span>
+    </div>
+    <nav>
+      <span class="pill">Início</span>
+      <span class="pill">Julgamentos</span>
+      <span class="pill">Ministros</span>
+      <span class="pill">Educativo</span>
+      <span class="pill">Sobre</span>
+    </nav>
+    <div style="max-width:1100px;margin:8px auto 0;padding:0 16px">
+      <a href="#politica" class="pill" style="display:inline-block;border-color:rgba(255,255,255,.25);">🔒 Política/Nota de Privacidade</a>
+      <a href="#diretrizes" class="pill" style="display:inline-block;border-color:rgba(255,255,255,.25);margin-left:6px">⚖️ Diretrizes da Comunidade</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- LEFT / MAIN COLUMN -->
+    <section class="card hero">
+      <div class="ribbon">votação aberta</div>
+      <h2>🔔 Julgamento Popular em Andamento</h2>
+      <p style="margin:6px 0 0"><strong>Deveria existir reeleição ilimitada para cargos do Legislativo?</strong></p>
+      <p class="muted">Legislativo inclui: vereadores, deputados estaduais, deputados federais e senadores.</p>
+      <div class="chips">
+        <span class="chip">Tema: reeleição</span>
+        <span class="chip">Assunto: mandato</span>
+        <span class="chip">Nível: nacional</span>
+      </div>
+      <div class="actions">
+        <button class="btn btn-yes">✅ Pode ser</button>
+        <button class="btn btn-no">🚫 Nem pensar</button>
+      </div>
+    </section>
+
+    <!-- RIGHT / SIDEBAR -->
+    <aside id="toga" class="card">
+      <h2>👩‍⚖️ Crie sua Toga <span class="muted">(100% anônimo)</span></h2>
+      <div class="steps">
+        <div class="step">
+          <strong>1) Seu nome de ministro</strong>
+          <div class="row" style="margin-top:6px; align-items:center">
+            <input class="input" placeholder="Gerado automaticamente ao clicar em 'Gerar nome seguro'" readonly aria-readonly="true" />
+            <button class="btn btn-ghost">🎲 Gerar nome seguro</button>
+            <button class="btn btn-ghost">🔁 Gerar outro</button>
+            <span id="aliasStatus" class="valid-msg muted" style="display:none">✅ nome ok</span>
+            <span class="hint" title="Para manter o ambiente respeitoso e facilitar a privacidade (sem dados pessoais), os apelidos são sempre gerados automaticamente a partir de uma lista segura.">❓ Por que não posso digitar?</span>
+          </div>
+
+        </div>
+
+      <div class="step">
+          <strong>2) Pronto!</strong>
+          <p class="muted">Ative sua toga para participar e aparecer no ranking (apelido).</p>
+          <div class="row"><button class="btn btn-yes" disabled>👑 Ativar minha Toga</button></div>
+        </div>
+
+      <div class="list" style="margin-top:12px">
+        <div class="item"><span class="dot">🔒</span><div>Não coletamos: nome real, e‑mail, telefone, documento ou foto.</div></div>
+        <div class="item"><span class="dot">🧭</span><div>Não armazenamos IP em logs de aplicação. Telemetria é anonimizada.</div></div>
+        <div class="item"><span class="dot">💾</span><div>Seu identificador é local (cookie/localStorage) e pode ser apagado por você.</div></div>
+      </div>
+    </aside>
+
+    <!-- FULL-WIDTH BELOW ON MOBILE -->
+    <section class="card">
+      <h2>⚖️ Últimos Julgamentos</h2>
+      <div class="list" style="margin-top:8px">
+        <div class="item"><span class="dot">📌</span><div><strong>Aumento do Fundão Eleitoral</strong><br><span class="muted">Resultado: 78% Reprovado | 22% Aprovado</span><br>📜 “Quem aumenta o fundão, reduz a paciência do povão.”</div></div>
+        <div class="item"><span class="dot">📌</span><div><strong>Proibição de shows em praças públicas após as 22h</strong><br><span class="muted">Resultado: 60% Inconstitucional | 40% Aceitável</span><br>📜 “A praça é do povo, inclusive à noite.”</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>📚 Sala Secreta (Área Educativa)</h2>
+      <div class="list" style="margin-top:8px">
+        <div class="item"><span class="dot">📖</span><div>O que é um <em>habeas corpus</em>?</div></div>
+        <div class="item"><span class="dot">🏛️</span><div>Quem pode criar uma lei municipal?</div></div>
+        <div class="item"><span class="dot">⚖️</span><div>Por que existe o STF?</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>✨ Nota de Privacidade (versão resumida)</h2>
+      <p class="muted">Como operamos por padrão anônimo:</p>
+      <ul>
+        <li>Não solicitamos cadastro, e‑mail, telefone ou documentos.</li>
+        <li>IDs são gerados e armazenados <strong>apenas no seu dispositivo</strong> (ex.: cookie/localStorage) para manter sua toga por até 30 dias.</li>
+        <li>Não mantemos logs com IP identificável; eventos técnicos são <strong>anônimos</strong>.</li>
+        <li>Se você inserir voluntariamente dados pessoais (ex.: em comentários), tratamos para moderação e segurança, e você pode pedir remoção.</li>
+      </ul>
+      <p class="muted">Em regra, a LGPD aplica‑se ao tratamento de <strong>dados pessoais</strong>. Como nosso fluxo padrão é <strong>sem dados pessoais</strong>, as disposições da LGPD sobre dados pessoais <strong>não se aplicam a este tratamento específico</strong>. Se houver envio voluntário de dados pessoais, aí a LGPD passa a ser observada.</p>
+    </section>
+
+    <section class="card">
+      <h2>🏆 Ranking Semanal (apelidos)</h2>
+      <div class="list" style="margin-top:8px">
+        <div class="item"><span class="dot">👑</span><div><strong>Ministro da Pizza com Bordas Recheadas</strong> — 245 votos · <a href="#" style="color:var(--brand)">Denunciar</a></div></div>
+        <div class="item"><span class="dot">⚖️</span><div><strong>Ministra das Causas Perdidas</strong> — 198 votos · <a href="#" style="color:var(--brand)">Denunciar</a></div></div>
+        <div class="item"><span class="dot">📝</span><div><strong>Ministro do Meme Constitucional</strong> — 174 votos · <a href="#" style="color:var(--brand)">Denunciar</a></div></div>
+      </div>
+    </section>
+      <section id="politica" class="card">
+      <h2>🔒 Política/Nota de Privacidade</h2>
+      <p class="muted">Versão resumida. Este projeto foi desenhado para funcionar <strong>sem dados pessoais</strong> por padrão.</p>
+      <h3 style="margin:.6rem 0 .2rem">1) O que não coletamos</h3>
+      <ul>
+        <li>Não pedimos nome real, e‑mail, telefone, documentos ou fotos.</li>
+        <li>Não utilizamos cadastro, senhas ou autenticação por redes sociais.</li>
+      </ul>
+      <h3 style="margin:.6rem 0 .2rem">2) Identificador local (toga)</h3>
+      <ul>
+        <li>Geramos um <strong>ID temporário</strong> apenas no seu dispositivo (cookie/localStorage) para manter sua toga por até 30 dias.</li>
+        <li>Você pode apagar esse ID a qualquer momento limpando os dados do navegador.</li>
+      </ul>
+      <h3 style="margin:.6rem 0 .2rem">3) Logs e IP</h3>
+      <ul>
+        <li>Configuramos os sistemas para <strong>não registrar IP</strong> em aplicação sempre que tecnicamente possível.</li>
+        <li>Telemetria é coletada somente de forma <strong>anonimizada</strong> para fins de estabilidade e segurança.</li>
+      </ul>
+      <h3 style="margin:.6rem 0 .2rem">4) Conteúdo enviado pelo usuário</h3>
+      <ul>
+        <li>Se você inserir voluntariamente dados pessoais (ex.: em comentários), poderemos tratá‑los apenas para <strong>moderação e segurança</strong>.</li>
+        <li>Nesses casos, a <strong>LGPD</strong> aplica‑se ao tratamento desse conteúdo específico (direito de acesso, correção e exclusão).</li>
+      </ul>
+      <h3 style="margin:.6rem 0 .2rem">5) Base legal</h3>
+      <ul>
+        <li>Quando não há dados pessoais, as regras da LGPD <strong>não se aplicam</strong> a esse tratamento.</li>
+        <li>Havendo dados pessoais em conteúdo enviado, usamos as bases de <em>legítimo interesse</em> (moderação/segurança) e/ou <em>cumprimento de obrigação legal</em>, conforme o caso.</li>
+      </ul>
+      <h3 style="margin:.6rem 0 .2rem">6) Direitos do titular</h3>
+      <ul>
+        <li>Você pode solicitar remoção de conteúdos que contenham dados pessoais enviados por você.</li>
+        <li>Canal de contato/DPO: <em>definir e publicar e‑mail oficial</em>.</li>
+      </ul>
+      <h3 style="margin:.6rem 0 .2rem">7) Atualizações</h3>
+      <ul>
+        <li>Esta Nota pode ser atualizada a qualquer tempo, com comunicação nesta página.</li>
+      </ul>
+      <p class="muted">Dica de implementação: hospedar esta Política em página dedicada (ex.: <code>/privacidade</code>) e manter histórico de versões.</p>
+    </section>
+
+      <section id="diretrizes" class="card">
+      <h2>⚖️ Diretrizes da Comunidade</h2>
+      <p class="muted">Regras para um espaço cívico, divertido e seguro:</p>
+      <ul>
+        <li><strong>Respeito sempre:</strong> sem insultos, assédio, intimidação, doxing ou perseguição.</li>
+        <li><strong>Apelidos:</strong> são <em>gerados automaticamente</em> a partir de lista segura; sem digitação manual. Use “Denunciar” para sinalizar problemas.</li>
+        <li><strong>Conteúdo proibido:</strong> discurso de ódio, apologia ao crime, pornografia, ameaças, desinformação deliberada.</li>
+        <li><strong>Integridade das votações:</strong> é vedado burlar o sistema (bots, automações, múltiplas sessões coordenadas). Usamos limites por dispositivo e verificações antifraude.</li>
+        <li><strong>Privacidade:</strong> não publique dados pessoais seus ou de terceiros (nomes reais, números, e-mails, endereços).</li>
+        <li><strong>Política e eleições:</strong> debata ideias; é vedada propaganda paga, spam e astroturfing.</li>
+        <li><strong>Moderação:</strong> conteúdos/nomes podem ser removidos, e acessos locais limitados. Há canal para recurso.</li>
+        <li><strong>Como denunciar:</strong> use “Denunciar” nos apelidos ou comentários; a equipe avalia em fila.</li>
+      </ul>
+      <p class="muted">Última atualização desta página: 21/08/2025.</p>
+    </section>
+  </main>
+
+  <div class="bottom-nav">
+    <a href="#">🏠<span>Início</span></a>
+    <a href="#">🗳️<span>Julgamentos</span></a>
+    <a href="#toga">👩‍⚖️<span>Toga</span></a>
+    <a href="#">📚<span>Edu</span></a>
+    <a href="#politica">ℹ️<span>Nota</span></a>
+    <a href="#diretrizes">⚖️<span>Diretrizes</span></a>
+  </div>
+  <script>
+    // ===== Utilidades =====
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+    const storage = {
+      get(k){ try{return JSON.parse(localStorage.getItem(k))}catch(e){return null} },
+      set(k,v){ localStorage.setItem(k, JSON.stringify(v)) },
+      del(k){ localStorage.removeItem(k) }
+    };
+    function stripDiacritics(s){ if(!s) return ''; const n = s.normalize('NFD'); let out=''; for(const ch of n){ const c = ch.charCodeAt(0); if(c<768 || c>879) out+=ch } return out }
+    const normalize = (s) => stripDiacritics(String(s).toLowerCase());
+
+    // ===== Segurança: listas básicas =====
+    const BANNED = [
+      'palhaco','idiota','merda','otario','imbecil','nazi','hitler','estupro','estupr',
+      'racista','racismo','macaco','gay','viado','bixa','matar','assass','pedof','porn','sexo',
+      'governo federal','stf','supremo tribunal federal','prefeitura','policia militar','policia civil','bombeiro',
+      'nike','adidas','coca cola','apple','samsung'
+    ];
+    const RESERVED = ['lula','bolsonaro','dilma','temer','pt','psdb','mdb','pdt','psol','republicanos','tarcisio','trump','putin','papa'];
+
+    // ===== Gerador de nomes (whitelist combinada) =====
+    const ADJ = ['Sábio','Cívico','Atento','Zeloso','Ilustre','Sereno','Brilhante','Justo','Cordato','Elegante','Firme','Gentil','Inventivo','Lúcido','Prudente','Sagaz','Versado'];
+    const NOUN = ['Café','Constitucional','Bons Costumes','Da Praça','Do Bom Senso','Do Plenário','Da Cidadania','Das Leis Claras','Da Harmonia','Do Debate','Da Memória','Da Lupa','Da Toga Leve','Do Meme','Do Relator','Do Voto Aberto'];
+    const PREFIX = ['Ministro','Ministra'];
+
+    function randomFrom(arr){ return arr[Math.floor(Math.random()*arr.length)] }
+    function generateAlias(){ return randomFrom(PREFIX) + ' ' + randomFrom(ADJ) + ' ' + randomFrom(NOUN) }
+
+    // ===== Validação segura do apelido (sem regex para evitar escapes) =====
+    function hasLongDigitRun(s){ let run=0; for(const ch of s){ if(ch>='0' && ch<='9'){ run++; if(run>=5) return true } else run=0 } return false }
+    function leetToPlain(s){ return s.split('4').join('a').split('3').join('e').split('1').join('i').split('0').join('o') }
+    function isAliasSafe(alias){
+      const s = normalize(alias).trim();
+      if(!s || s.length < 6 || s.length > 42) return {ok:false, reason:'Tamanho inválido (6–42)'};
+      if(s.indexOf('@')>=0 || s.indexOf('http')>=0 || s.indexOf('www.')>=0) return {ok:false, reason:'Não use e‑mail ou links'};
+      if(hasLongDigitRun(s)) return {ok:false, reason:'Não use sequências longas de números'};
+      const s2 = leetToPlain(s);
+      const badStem = ['viad','naz','estupr','assass','pedof','porn'];
+      if(BANNED.concat(RESERVED).some(w => s2.includes(normalize(w)))) return {ok:false, reason:'Termos não permitidos'};
+      if(badStem.some(w => s2.includes(w))) return {ok:false, reason:'Termos não permitidos'};
+      return {ok:true};
+    }
+
+    // ===== Status visual de validação do apelido =====
+    function showAliasStatus(){
+      if(!aliasStatus) return;
+      const v = aliasInput && aliasInput.value ? aliasInput.value : '';
+      if(!v){
+        aliasStatus.style.display='none';
+        aliasStatus.textContent='';
+        if(btnActivate){ btnActivate.disabled = true; }
+        return;
+      }
+      const res = isAliasSafe(v);
+      aliasStatus.style.display='inline';
+      if(res.ok){
+        aliasStatus.textContent='✅ nome ok';
+        aliasStatus.className='valid-msg ok';
+        if(btnActivate){ btnActivate.disabled = false; }
+      } else {
+        aliasStatus.textContent='⚠️ ' + res.reason;
+        aliasStatus.className='valid-msg bad';
+        if(btnActivate){ btnActivate.disabled = true; }
+      }
+    }
+    if(aliasInput){
+      aliasInput.setAttribute('readonly','true');
+      aliasInput.addEventListener('keydown', function(e){ e.preventDefault(); });
+      aliasInput.addEventListener('paste', function(e){ e.preventDefault(); });
+    }
+
+    // ===== Rate limit simples =====
+    function rateLimit(key, limit, windowMs){
+      const now = Date.now();
+      const rec = storage.get(key) || {ts:now, count:0};
+      if(now - rec.ts > windowMs){ storage.set(key,{ts:now,count:1}); return true }
+      if(rec.count < limit){ rec.count++; storage.set(key,rec); return true }
+      return false;
+    }
+
+    // ===== Toast =====
+    function toast(msg){
+      let t = $('#toast');
+      if(!t){ t=document.createElement('div'); t.id='toast';
+        t.style.position='fixed'; t.style.bottom='80px'; t.style.left='50%'; t.style.transform='translateX(-50%)';
+        t.style.background='rgba(255,255,255,0.1)'; t.style.border='1px solid rgba(255,255,255,0.2)';
+        t.style.padding='12px 16px'; t.style.borderRadius='10px'; t.style.backdropFilter='blur(6px)';
+        t.style.zIndex='9999'; t.style.color='var(--text)'; document.body.appendChild(t); }
+      t.textContent=msg; t.style.opacity='1';
+      setTimeout(()=>{ t.style.transition='opacity .5s'; t.style.opacity='0' }, 1600);
+    }
+
+    // ===== DOM refs =====
+    const aliasInput = document.querySelector('.input');
+    const aliasStatus = document.getElementById('aliasStatus');
+    const btnGenName = $$('button').find(b=>b.textContent.indexOf('Gerar nome seguro')>=0);
+    const btnGenID = $$('button').find(b=>b.textContent.indexOf('Gerar ID local')>=0);
+    const btnShuffle = $$('button').find(b=>b.textContent.indexOf('Gerar outro')>=0);
+    const btnActivate = $$('button').find(b=>b.textContent.indexOf('Ativar minha Toga')>=0);
+    const voteYes = $$('button').find(b=>b.textContent.indexOf('Pode ser')>=0);
+    const voteNo = $$('button').find(b=>b.textContent.indexOf('Nem pensar')>=0);
+
+    // ===== Estado local =====
+    function setAlias(a){ storage.set('stp_alias', a); renderUserBadge() }
+    function getAlias(){ return storage.get('stp_alias') }
+    function setID(id,exp){ storage.set('stp_id',{id:id,exp:exp}) }
+    function getID(){ return storage.get('stp_id') }
+
+    function renderUserBadge(){
+      const holder = document.querySelector('header .title');
+      let chip = $('#userChip', holder);
+      const alias = getAlias();
+      const idRec = getID();
+      const label = alias ? alias : 'Visitante';
+      if(!chip){ chip = document.createElement('span'); chip.id='userChip'; chip.className='pill'; chip.style.marginLeft='auto'; holder.appendChild(chip) }
+      chip.textContent = 'Você: ' + label + (idRec? ' • ID ativo':'');
+    }
+
+    // ===== ID local (30 dias) =====
+    function genID(){ return Math.random().toString(36).slice(2,8).toUpperCase() + '-' + Math.random().toString(36).slice(2,6).toUpperCase() }
+    function ensureID(){
+      const rec = getID();
+      const now = Date.now();
+      if(rec && rec.exp && rec.exp > now){ return rec.id }
+      const id = genID();
+      setID(id, now + 30*24*60*60*1000);
+      return id;
+    }
+
+    // ===== Votação simulada =====
+    const POLL_KEY = 'poll_reel_leg';
+    function getPoll(){ return storage.get(POLL_KEY) || {yes: 1023, no: 997} }
+    function setPoll(p){ storage.set(POLL_KEY, p) }
+    function hasVoted(){ return !!storage.get(POLL_KEY+'_voted') }
+    function markVoted(){ storage.set(POLL_KEY+'_voted', true) }
+
+    function updatePollUI(){
+      let meter = $('#pollMeter');
+      const p = getPoll();
+      const total = p.yes + p.no;
+      const yesPct = Math.round((p.yes/total)*100);
+      if(!meter){
+        meter = document.createElement('div');
+        meter.id='pollMeter';
+        meter.style.marginTop='8px';
+        const barWrap = document.createElement('div');
+        barWrap.style.height='10px'; barWrap.style.background='rgba(255,255,255,.1)'; barWrap.style.borderRadius='999px'; barWrap.style.overflow='hidden';
+        const bar = document.createElement('div');
+        bar.id='barYes'; bar.style.height='100%'; bar.style.width=yesPct+'%'; bar.style.background='linear-gradient(90deg,#0ea5e9,#22d3ee)';
+        barWrap.appendChild(bar);
+        const label = document.createElement('div'); label.className='muted'; label.style.marginTop='6px';
+        label.textContent = 'Sim: ' + p.yes + ' • Não: ' + p.no + ' (total ' + total + ')';
+        const hero = $('.hero .actions'); hero.after(meter);
+        meter.appendChild(barWrap); meter.appendChild(label);
+      } else {
+        $('#barYes').style.width = yesPct + '%';
+        meter.querySelector('.muted').textContent = 'Sim: ' + p.yes + ' • Não: ' + p.no + ' (total ' + total + ')';
+      }
+    }
+
+    function disableVoteButtons(){ [voteYes, voteNo].forEach(b=>{ if(b){ b.disabled=true; b.style.opacity='.7' } }) }
+
+    // ===== Toga (avatar) =====
+    let selectedToga = null;
+    $$('.btn-ghost').filter(b=>b.textContent.indexOf('Toga')>=0).forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        $$('.btn-ghost').filter(bb=>bb.textContent.indexOf('Toga')>=0).forEach(x=>x.style.outline='none');
+        btn.style.outline='2px solid var(--brand)';
+        selectedToga = btn.textContent.trim();
+        storage.set('stp_toga', selectedToga);
+      })
+    })
+
+    // ===== Eventos =====
+    if(btnGenName){
+      btnGenName.addEventListener('click', ()=>{
+        if(!rateLimit('rl_gen', 12, 60000)) return toast('Muitas tentativas, aguarde um pouco…');
+        let alias = generateAlias();
+        if(!isAliasSafe(alias).ok){ alias = 'Ministro Cívico Do Bom Senso' }
+        aliasInput.value = alias;
+        showAliasStatus();
+        toast('Nome seguro sugerido ✅');
+      })
+    }
+
+    if(btnShuffle){
+      btnShuffle.addEventListener('click', ()=>{
+        if(!rateLimit('rl_gen2', 12, 60000)) return toast('Muitas tentativas, aguarde um pouco…');
+        let alias = generateAlias();
+        if(!isAliasSafe(alias).ok){ alias = 'Ministro Cívico Do Bom Senso' }
+        aliasInput.value = alias;
+        showAliasStatus();
+        toast('Novo nome gerado 🔁');
+      })
+    }
+
+    if(btnGenID){
+      btnGenID.addEventListener('click', ()=>{
+        const id = ensureID();
+        toast('ID local ativado: ' + id);
+        renderUserBadge();
+      })
+    }
+
+    if(btnActivate){
+      btnActivate.addEventListener('click', ()=>{
+        const v = aliasInput.value && aliasInput.value.trim() ? aliasInput.value : generateAlias();
+        const check = isAliasSafe(v);
+        if(!check.ok) return toast('Ajuste o nome: ' + check.reason);
+        if(!selectedToga){ selectedToga = 'Toga Violeta'; storage.set('stp_toga', selectedToga) }
+        setAlias(v);
+        ensureID();
+        toast('Toga ativada!');
+      })
+    }
+
+    if(voteYes){
+      voteYes.id='voteYes';
+      voteYes.addEventListener('click', ()=>{
+        if(hasVoted()) return toast('Você já votou nesta pauta.');
+        const p = getPoll(); p.yes++; setPoll(p); markVoted(); updatePollUI(); disableVoteButtons(); toast('Voto registrado (local).');
+      })
+    }
+    if(voteNo){
+      voteNo.id='voteNo';
+      voteNo.addEventListener('click', ()=>{
+        if(hasVoted()) return toast('Você já votou nesta pauta.');
+        const p = getPoll(); p.no++; setPoll(p); markVoted(); updatePollUI(); disableVoteButtons(); toast('Voto registrado (local).');
+      })
+    }
+
+    // Denúncia (simulada)
+    document.addEventListener('click', (e)=>{
+      const a = e.target.closest('a');
+      if(a && a.textContent.indexOf('Denunciar')>=0){
+        e.preventDefault();
+        const reason = prompt('Descreva o motivo da denúncia (ex.: ofensa, incitação, dados pessoais)');
+        if(reason){
+          const reports = storage.get('stp_reports') || [];
+          reports.push({when:Date.now(), reason:reason});
+          storage.set('stp_reports', reports);
+          toast('Denúncia registrada (local).');
+        }
+      }
+    });
+
+    // Render inicial
+    renderUserBadge();
+    showAliasStatus();
+    updatePollUI();
+    if(hasVoted()) disableVoteButtons();
+  </script>
+</body>
+</html>
